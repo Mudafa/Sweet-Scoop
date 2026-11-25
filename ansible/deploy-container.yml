@@ -4,7 +4,7 @@
   become: true
   name: Run Sweet Scoop containers
   vars:
-    dockerhub_user: madiiha
+    dockerhub_user: mudafa
     image_tag: latest
     backend_image: "{{ dockerhub_user }}/sweet-scoop-backend:{{ image_tag }}"
     frontend_image: "{{ dockerhub_user }}/sweet-scoop-frontend:{{ image_tag }}"

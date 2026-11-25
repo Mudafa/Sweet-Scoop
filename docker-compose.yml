@@ -10,7 +10,7 @@
 services:
   backend:
     build: ./backend
-    image: ${DOCKERHUB_USER:-madiiha}/sweet-scoop-backend:${IMAGE_TAG:-latest}
+    image: ${DOCKERHUB_USER:-mudafa}/sweet-scoop-backend:${IMAGE_TAG:-latest}
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/')"]
@@ -20,7 +20,7 @@ services:
 
   frontend:
     build: ./sweet-scoop-app
-    image: ${DOCKERHUB_USER:-madiiha}/sweet-scoop-frontend:${IMAGE_TAG:-latest}
+    image: ${DOCKERHUB_USER:-mudafa}/sweet-scoop-frontend:${IMAGE_TAG:-latest}
     restart: unless-stopped
     ports:
       - "${APP_PORT:-80}:80"

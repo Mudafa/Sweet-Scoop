@@ -1,9 +1,9 @@
 // Sweet Scoop CI/CD pipeline — ENSF final project
 //
 // Jenkins credentials this file expects (Manage Jenkins -> Credentials):
-//   dockerhub        Username with password  (Docker Hub username + access token)
-//   aws-credentials  Secret file             (AWS credentials file; for Learner Lab paste
-//                                              the "AWS CLI" block from AWS Details)
+//   dockerhub-credentials  Username with password  (Docker Hub username + access token)
+//   aws-credentials        Secret file             (AWS credentials file; for Learner Lab
+//                                                    paste the "AWS CLI" block from AWS Details)
 
 pipeline {
     agent any
@@ -18,7 +18,7 @@ pipeline {
     }
 
     environment {
-        DOCKERHUB_USER = 'madiiha'
+        DOCKERHUB_USER = 'mudafa'
         IMAGE_TAG      = "${env.BUILD_NUMBER}"
         COMPOSE_PROJECT_NAME = 'sweetscoop-ci'
         STATE_DIR      = '/var/lib/jenkins/sweet-scoop'   // Terraform state + SSH key live here
@@ -35,15 +35,16 @@ pipeline {
 
         stage('2. Build') {
             steps {
-                sh 'docker compose build backend frontend'
+                // Tag images as mudafa/sweet-scoop-*:BUILD_NUMBER so stage 4 can push them
+                sh 'DOCKERHUB_USER=$DOCKERHUB_USER IMAGE_TAG=$IMAGE_TAG docker compose build backend frontend'
                 sh 'docker images | grep sweet-scoop'
             }
         }
 
         stage('3. Automated Tests (Selenium)') {
             steps {
-                sh 'APP_PORT=8081 docker compose up -d backend frontend'
-                sh 'docker compose --profile test run --rm tests'
+                sh 'DOCKERHUB_USER=$DOCKERHUB_USER IMAGE_TAG=$IMAGE_TAG APP_PORT=8081 docker compose up -d backend frontend'
+                sh 'DOCKERHUB_USER=$DOCKERHUB_USER IMAGE_TAG=$IMAGE_TAG docker compose --profile test run --rm tests'
             }
             post {
                 always { sh 'docker compose --profile test down --remove-orphans || true' }
@@ -52,7 +53,7 @@ pipeline {
 
         stage('4. Docker Image Build & Push') {
             steps {
-                withCredentials([usernamePassword(credentialsId: 'dockerhub',
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials',
                                                   usernameVariable: 'DH_USER',
                                                   passwordVariable: 'DH_TOKEN')]) {
                     sh '''
@@ -74,6 +75,7 @@ pipeline {
                 withCredentials([file(credentialsId: 'aws-credentials', variable: 'AWS_SHARED_CREDENTIALS_FILE')]) {
                     dir('terraform') {
                         sh '''
+                            mkdir -p "$STATE_DIR"
                             terraform init -input=false -reconfigure \
                               -backend-config="path=$STATE_DIR/terraform.tfstate"
                             terraform apply -auto-approve -input=false \

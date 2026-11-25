@@ -4,7 +4,7 @@
   become: true
   name: Deploy Sweet Scoop to Kubernetes
   vars:
-    dockerhub_user: madiiha
+    dockerhub_user: mudafa
     image_tag: latest
     k8s_dir: /opt/sweet-scoop/k8s
   tasks:
