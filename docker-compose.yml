@@ -46,6 +46,7 @@ services:
       SWEET_SCOOP_URL: http://frontend
       SELENIUM_REMOTE_URL: http://selenium:4444
       HEADLESS: "1"
+      WAIT_SECONDS: "30"
     depends_on:
       frontend:
         condition: service_started
