@@ -5,9 +5,9 @@ variable "region" {
 }
 
 variable "instance_type" {
-  description = "Needs ~2 vCPU / 4 GB for Docker + k3s"
+  description = "Free-tier-eligible type required by the sandbox account's SCP. t3.micro has ~1 GB RAM, so setup-server.yml adds swap for k3s."
   type        = string
-  default     = "t3.medium"
+  default     = "t3.micro"
 }
 
 variable "key_path" {
