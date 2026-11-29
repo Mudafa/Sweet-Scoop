@@ -1,7 +1,7 @@
 variable "region" {
-  description = "AWS region (Learner Lab allows us-east-1 / us-west-2)"
+  description = "AWS region. Must match the region this account is permitted to use; the Moonshot/sandbox account is restricted to us-east-2 by an SCP."
   type        = string
-  default     = "us-east-1"
+  default     = "us-east-2"
 }
 
 variable "instance_type" {
