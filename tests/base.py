@@ -30,6 +30,10 @@ class SweetScoopTestCase(unittest.TestCase):
         if SELENIUM_REMOTE_URL:
             options.add_argument("--no-sandbox")
             options.add_argument("--disable-dev-shm-usage")
+            # Extra hardening for low-memory CI hosts so Chrome does not crash on
+            # startup ("DevToolsActivePort file doesn't exist").
+            options.add_argument("--disable-gpu")
+            options.add_argument("--disable-extensions")
             self.driver = webdriver.Remote(command_executor=SELENIUM_REMOTE_URL, options=options)
         else:
             self.driver = webdriver.Chrome(options=options)
