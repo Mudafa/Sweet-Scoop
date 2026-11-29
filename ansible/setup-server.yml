@@ -16,6 +16,18 @@
       command: cloud-init status --wait
       changed_when: false
 
+    # The free-tier instance type (t3.micro) only has ~1 GB RAM, which is not
+    # enough for k3s plus the app containers. A swap file keeps it from OOMing.
+    - name: Create a 3 GB swap file for the low-memory free-tier instance
+      shell: |
+        fallocate -l 3G /swapfile
+        chmod 600 /swapfile
+        mkswap /swapfile
+        swapon /swapfile
+        grep -q '/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+      args:
+        creates: /swapfile
+
     - name: Install Docker and helpers
       apt:
         name: [docker.io, curl]
