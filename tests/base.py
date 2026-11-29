@@ -15,7 +15,9 @@ HEADLESS = os.environ.get("HEADLESS", "1") != "0"
 # Set in Docker/Jenkins (e.g. http://selenium:4444) to drive the selenium/standalone-chrome
 # container instead of a Chrome installed on this machine.
 SELENIUM_REMOTE_URL = os.environ.get("SELENIUM_REMOTE_URL")
-WAIT_SECONDS = 10
+# Explicit-wait timeout. Configurable so slow/low-memory CI hosts can allow more
+# time for React re-renders and backend round-trips without changing local runs.
+WAIT_SECONDS = int(os.environ.get("WAIT_SECONDS", "10"))
 VALID_PASSWORD = "Scoop@1234"
 
 
