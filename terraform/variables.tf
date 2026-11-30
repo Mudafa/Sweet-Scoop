@@ -1,5 +1,5 @@
 variable "region" {
-  description = "AWS region (must match console + AMI)"
+  description = "AWS region. Must match the region this account is permitted to use; the Moonshot/sandbox account is restricted to us-east-2 by an SCP."
   type        = string
   default     = "us-east-2"
 }
@@ -11,7 +11,7 @@ variable "ami_id" {
 }
 
 variable "instance_type" {
-  description = "Free Tier eligible (t3.medium is blocked on Free Tier accounts)"
+  description = "Free-tier-eligible type required by the sandbox account's SCP. t3.micro has ~1 GB RAM, so setup-server.yml adds swap for k3s."
   type        = string
   default     = "t3.micro"
 }

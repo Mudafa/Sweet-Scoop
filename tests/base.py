@@ -15,7 +15,9 @@ HEADLESS = os.environ.get("HEADLESS", "1") != "0"
 # Set in Docker/Jenkins (e.g. http://selenium:4444) to drive the selenium/standalone-chrome
 # container instead of a Chrome installed on this machine.
 SELENIUM_REMOTE_URL = os.environ.get("SELENIUM_REMOTE_URL")
-WAIT_SECONDS = 10
+# Explicit-wait timeout. Configurable so slow/low-memory CI hosts can allow more
+# time for React re-renders and backend round-trips without changing local runs.
+WAIT_SECONDS = int(os.environ.get("WAIT_SECONDS", "10"))
 VALID_PASSWORD = "Scoop@1234"
 
 
@@ -30,6 +32,10 @@ class SweetScoopTestCase(unittest.TestCase):
         if SELENIUM_REMOTE_URL:
             options.add_argument("--no-sandbox")
             options.add_argument("--disable-dev-shm-usage")
+            # Extra hardening for low-memory CI hosts so Chrome does not crash on
+            # startup ("DevToolsActivePort file doesn't exist").
+            options.add_argument("--disable-gpu")
+            options.add_argument("--disable-extensions")
             self.driver = webdriver.Remote(command_executor=SELENIUM_REMOTE_URL, options=options)
         else:
             self.driver = webdriver.Chrome(options=options)

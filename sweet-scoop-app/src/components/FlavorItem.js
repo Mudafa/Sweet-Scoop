@@ -14,8 +14,8 @@ function FlavorItem({ flavor, onAddToOrder }) {
       <p>
         <strong>Price:</strong> {flavor.price}
       </p>
-      {showDescription && <p>{flavor.description}</p>}
       <button onClick={() => onAddToOrder(flavor)}>Add to Order</button>
+      {showDescription && <p>{flavor.description}</p>}
     </div>
   );
 }
