@@ -23,8 +23,8 @@ pipeline {
         COMPOSE_PROJECT_NAME = 'sweetscoop-ci'
         STATE_DIR      = '/var/lib/jenkins/sweet-scoop'   // Terraform state + SSH key live here
         ANSIBLE_HOST_KEY_CHECKING = 'False'
-        // Build for EC2 (amd64). Without this, Apple Silicon Jenkins pushes arm64-only images.
-        DOCKER_DEFAULT_PLATFORM = 'linux/amd64'
+        // Do NOT set DOCKER_DEFAULT_PLATFORM globally — Selenium on Apple Silicon needs arm64.
+        // amd64 is only forced in stage 2 via `docker build --platform linux/amd64`.
     }
 
     stages {
