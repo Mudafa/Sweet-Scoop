@@ -100,7 +100,8 @@ pipeline {
             steps {
                 sh '''
                     IP=$(cat server_ip.txt)
-                    printf "[app]\\n%s ansible_user=ubuntu ansible_ssh_private_key_file=%s/deploy-key.pem\\n" \
+                    # -n: non-interactive sudo (fail fast if password would be required)
+                    printf "[app]\\n%s ansible_user=ubuntu ansible_ssh_private_key_file=%s/deploy-key.pem ansible_become_flags=-n ansible_python_interpreter=/usr/bin/python3\\n" \
                       "$IP" "$STATE_DIR" > ansible/inventory.ini
                     cat ansible/inventory.ini
                     ansible-playbook -i ansible/inventory.ini ansible/setup-server.yml
