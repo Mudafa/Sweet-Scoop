@@ -11,9 +11,9 @@ variable "ami_id" {
 }
 
 variable "instance_type" {
-  description = "Needs ~2 vCPU / 4 GB for Docker + k3s"
+  description = "Free Tier eligible (t3.medium is blocked on Free Tier accounts)"
   type        = string
-  default     = "t3.medium"
+  default     = "t3.micro"
 }
 
 variable "key_path" {
