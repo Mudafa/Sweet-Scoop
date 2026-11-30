@@ -37,15 +37,21 @@ pipeline {
 
         stage('2. Build') {
             steps {
-                // Tag images as mudafa/sweet-scoop-*:BUILD_NUMBER so stage 4 can push them
-                sh 'DOCKERHUB_USER=$DOCKERHUB_USER IMAGE_TAG=$IMAGE_TAG docker compose build --platform linux/amd64 backend frontend'
-                sh 'docker images | grep sweet-scoop'
+                // Build linux/amd64 explicitly (compose --platform is unsupported on this Jenkins Docker)
+                sh '''
+                    docker build --platform linux/amd64 \
+                      -t "$DOCKERHUB_USER/sweet-scoop-backend:$IMAGE_TAG" ./backend
+                    docker build --platform linux/amd64 \
+                      -t "$DOCKERHUB_USER/sweet-scoop-frontend:$IMAGE_TAG" ./sweet-scoop-app
+                    docker images | grep sweet-scoop
+                '''
             }
         }
 
         stage('3. Automated Tests (Selenium)') {
             steps {
-                sh 'DOCKERHUB_USER=$DOCKERHUB_USER IMAGE_TAG=$IMAGE_TAG APP_PORT=8081 docker compose up -d backend frontend'
+                // --no-build: reuse the amd64 images from stage 2 (don't rebuild as arm64)
+                sh 'DOCKERHUB_USER=$DOCKERHUB_USER IMAGE_TAG=$IMAGE_TAG APP_PORT=8081 docker compose up -d --no-build backend frontend'
                 sh 'DOCKERHUB_USER=$DOCKERHUB_USER IMAGE_TAG=$IMAGE_TAG docker compose --profile test run --rm tests'
             }
             post {
