@@ -23,6 +23,8 @@ pipeline {
         COMPOSE_PROJECT_NAME = 'sweetscoop-ci'
         STATE_DIR      = '/var/lib/jenkins/sweet-scoop'   // Terraform state + SSH key live here
         ANSIBLE_HOST_KEY_CHECKING = 'False'
+        // Build for EC2 (amd64). Without this, Apple Silicon Jenkins pushes arm64-only images.
+        DOCKER_DEFAULT_PLATFORM = 'linux/amd64'
     }
 
     stages {
@@ -36,7 +38,7 @@ pipeline {
         stage('2. Build') {
             steps {
                 // Tag images as mudafa/sweet-scoop-*:BUILD_NUMBER so stage 4 can push them
-                sh 'DOCKERHUB_USER=$DOCKERHUB_USER IMAGE_TAG=$IMAGE_TAG docker compose build backend frontend'
+                sh 'DOCKERHUB_USER=$DOCKERHUB_USER IMAGE_TAG=$IMAGE_TAG docker compose build --platform linux/amd64 backend frontend'
                 sh 'docker images | grep sweet-scoop'
             }
         }

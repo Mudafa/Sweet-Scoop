@@ -9,6 +9,8 @@
 
 services:
   backend:
+    # linux/amd64 so images run on EC2 (Jenkins on Apple Silicon would otherwise push arm64)
+    platform: linux/amd64
     build: ./backend
     image: ${DOCKERHUB_USER:-mudafa}/sweet-scoop-backend:${IMAGE_TAG:-latest}
     restart: unless-stopped
@@ -19,6 +21,7 @@ services:
       retries: 10
 
   frontend:
+    platform: linux/amd64
     build: ./sweet-scoop-app
     image: ${DOCKERHUB_USER:-mudafa}/sweet-scoop-frontend:${IMAGE_TAG:-latest}
     restart: unless-stopped
