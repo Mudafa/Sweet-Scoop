@@ -86,7 +86,9 @@ pipeline {
                             mkdir -p "$STATE_DIR"
                             terraform init -input=false -reconfigure \
                               -backend-config="path=$STATE_DIR/terraform.tfstate"
+                            # -replace: recreate EC2 if a prior run left it unreachable (SSH timeout)
                             terraform apply -auto-approve -input=false \
+                              -replace=aws_instance.app \
                               -var="key_path=$STATE_DIR/deploy-key.pem"
                             terraform output -raw public_ip > ../server_ip.txt
                             echo "Server IP: $(cat ../server_ip.txt)"
